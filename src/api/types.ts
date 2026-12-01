@@ -413,6 +413,20 @@ export interface IntakeSummary {
   captured_at: string | null
   created_at: string
   processed_at: string | null
+  /** Vehicles already carrying one of this entry's numbers. Empty once it has left the queue. */
+  on_vehicles: IntakeOnVehicle[]
+}
+
+/** A vehicle that already has one of an entry's numbers, and whose number it is there. */
+export interface IntakeOnVehicle {
+  mobile: string
+  vehicle_id: number
+  registration_number: string | null
+  /** False for a retired vehicle. */
+  active: boolean
+  /** The driver's, owner's or company's name. */
+  name: string
+  role: 'DRIVER' | 'OWNER' | 'COMPANY'
 }
 
 /** Optional narrowing for the worklist. Query parameter names, so snake_case. */

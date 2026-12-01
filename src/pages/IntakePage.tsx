@@ -8,6 +8,7 @@ import type {
   Capacity,
   IntakeFilters,
   IntakeLookup,
+  IntakeOnVehicle,
   IntakeSummary,
   IntakeTab,
   Place,
@@ -810,6 +811,51 @@ function noteStamp(iso: string): string {
   )
 }
 
+/** How many vehicles are named under one number before the rest are folded away. */
+const VEHICLES_SHOWN = 3
+
+/**
+ * Numbers on this entry that are already on a vehicle in the register.
+ *
+ * <p>A warning and nothing more: the same driver may well be reporting a second truck. The
+ * server decides what matches; this only prints it.
+ */
+function OnVehicles({ matches }: { matches: IntakeOnVehicle[] }) {
+  const [all, setAll] = useState(false)
+  const numbers = [...new Set(matches.map((m) => m.mobile))]
+
+  return (
+    <>
+      {numbers.map((mobile) => {
+        const on = matches.filter((m) => m.mobile === mobile)
+        const shown = all ? on : on.slice(0, VEHICLES_SHOWN)
+        return (
+          <div key={mobile} className={'on-vehicle' + (on.length > 1 ? ' many' : '')}>
+            <span>
+              <strong>{mobile}</strong> already in Vehicles
+              {on.length > 1 && ` (${on.length})`}:
+            </span>
+            {shown.map((v) => (
+              <span key={v.vehicle_id}>
+                <Link to={`/vehicles/${v.vehicle_id}`}>
+                  {v.registration_number ?? `No plate (#${v.vehicle_id})`}
+                </Link>{' '}
+                · {v.role.toLowerCase()} {v.name}
+                {!v.active && ' (retired)'}
+              </span>
+            ))}
+            {on.length > shown.length && (
+              <button type="button" className="link" onClick={() => setAll(true)}>
+                +{on.length - shown.length} more
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 function Facts({
   row,
   bodyTypes,
@@ -838,7 +884,12 @@ function Facts({
   const typedDisagrees =
     row.reported_mobile && !mobiles.includes(row.reported_mobile) ? row.reported_mobile : null
 
-  if (mobiles.length === 0 && facts.length === 0 && row.note_log.length === 0) {
+  if (
+    mobiles.length === 0 &&
+    facts.length === 0 &&
+    row.note_log.length === 0 &&
+    row.on_vehicles.length === 0
+  ) {
     return (
       <span className="muted small">
         Nothing known yet — open the photo and fill in what you can see.
@@ -866,6 +917,7 @@ function Facts({
           )}
         </div>
       )}
+      <OnVehicles matches={row.on_vehicles} />
       {facts.length > 0 && (
         <div className="fact-line muted-sep">
           {facts.map((f, i) => (

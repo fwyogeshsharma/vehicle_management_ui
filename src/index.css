@@ -1231,6 +1231,30 @@ button.danger:hover:not(:disabled) {
   color: var(--ink-soft);
 }
 
+/* A number on this entry that a vehicle already has. */
+.on-vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 2px 12px;
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* Several vehicles under one number read as a list, not as one run-on line. */
+.on-vehicle.many {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.on-vehicle button.link {
+  padding: 0;
+}
+
 .phone {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 600;
