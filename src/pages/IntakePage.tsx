@@ -9,6 +9,7 @@ import type {
   IntakeFilters,
   IntakeLookup,
   IntakeOnVehicle,
+  IntakeTransporter,
   IntakeSummary,
   IntakeTab,
   Place,
@@ -436,7 +437,8 @@ function ageOf(iso: string): string {
 function AlreadyOnFile({ known, company }: { known: IntakeLookup | null; company: string }) {
   if (!known) return null
   const named = company.trim().length > 0
-  const nothing = !known.company && known.people.length === 0
+  const nothing =
+    !known.company && known.people.length === 0 && known.transporters.length === 0
 
   if (nothing && !named) return null
 
@@ -457,6 +459,12 @@ function AlreadyOnFile({ known, company }: { known: IntakeLookup | null; company
         <span key={p.mobile}>
           <code>{p.mobile}</code> is <strong>{p.name}</strong> ({p.type.toLowerCase()}
           {p.active ? '' : ', deactivated'}) — completing against it uses that person.
+        </span>
+      ))}
+      {known.transporters.map((t) => (
+        <span key={'t' + t.mobile}>
+          <code>{t.mobile}</code> is a transporter: <strong>{t.name}</strong>
+          {t.firm_name ? ` (${t.firm_name})` : ''}.
         </span>
       ))}
     </div>
@@ -811,6 +819,23 @@ function noteStamp(iso: string): string {
   )
 }
 
+/**
+ * " (transporter: Ramesh Sharma)" after a number the desk knows as a transporter's, in the same
+ * bracketed style as "(company)". Nothing for any other number.
+ */
+function TransporterTag({ mark }: { mark: IntakeTransporter | undefined }) {
+  if (!mark) return null
+  return (
+    <span
+      className="transporter-tag"
+      title={mark.firm_name ? `${mark.name} · ${mark.firm_name}` : mark.name}
+    >
+      {' '}
+      (transporter: {mark.name})
+    </span>
+  )
+}
+
 /** How many vehicles are named under one number before the rest are folded away. */
 const VEHICLES_SHOWN = 3
 
@@ -883,6 +908,8 @@ function Facts({
 
   const typedDisagrees =
     row.reported_mobile && !mobiles.includes(row.reported_mobile) ? row.reported_mobile : null
+  // A number that is a known transporter's, from either of theirs.
+  const transporterAt = (mobile: string) => row.transporters.find((t) => t.mobile === mobile)
 
   if (
     mobiles.length === 0 &&
@@ -910,10 +937,14 @@ function Facts({
             >
               {m}
               {m === companyMobile && <span className="muted small"> (company)</span>}
+              <TransporterTag mark={transporterAt(m)} />
             </a>
           ))}
           {typedDisagrees && (
-            <span className="read-disagree small">executive typed {typedDisagrees}</span>
+            <span className="read-disagree small">
+              executive typed {typedDisagrees}
+              <TransporterTag mark={transporterAt(typedDisagrees)} />
+            </span>
           )}
         </div>
       )}

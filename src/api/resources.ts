@@ -33,6 +33,8 @@ import type {
   LrTotals,
   IntakeCounts,
   IntakeLookup,
+  Transporter,
+  TransporterSaveRequest,
   IntakeDetail,
   IntakeFilters,
   IntakeTab,
@@ -706,4 +708,24 @@ export const loadRequests = {
   /** Active vehicles serving the request's pickup and drop cities: both places, or either. */
   vehicles: (id: number, match: 'both' | 'either') =>
     api.get<LoadRequestVehicles>(`/api/load-requests/${id}/vehicles` + query({ match })),
+}
+
+/**
+ * The transport contacts the desk knows. Retired, never deleted: a retired transporter's
+ * numbers simply stop being marked at Intake.
+ */
+export const transporters = {
+  list: (f: { q?: string; active?: boolean; page?: number; page_size?: number; sort?: string }) =>
+    api.get<Page<Transporter>>('/api/transporters' + query({ ...f })),
+
+  get: (id: number) => api.get<Transporter>(`/api/transporters/${id}`),
+
+  create: (body: TransporterSaveRequest) => api.post<Transporter>('/api/transporters', body),
+
+  update: (id: number, body: TransporterSaveRequest) =>
+    api.put<Transporter>(`/api/transporters/${id}`, body),
+
+  retire: (id: number) => api.post<Transporter>(`/api/transporters/${id}/retire`),
+
+  restore: (id: number) => api.post<Transporter>(`/api/transporters/${id}/restore`),
 }

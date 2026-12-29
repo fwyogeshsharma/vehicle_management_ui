@@ -415,6 +415,17 @@ export interface IntakeSummary {
   processed_at: string | null
   /** Vehicles already carrying one of this entry's numbers. Empty once it has left the queue. */
   on_vehicles: IntakeOnVehicle[]
+  /** Active transporters who hold one of this entry's numbers, whatever state it is in. */
+  transporters: IntakeTransporter[]
+}
+
+/** A transporter the desk knows, who holds one of an entry's numbers. */
+export interface IntakeTransporter {
+  /** The number that matched: their main one or their other one. */
+  mobile: string
+  transporter_id: number
+  name: string
+  firm_name: string | null
 }
 
 /** A vehicle that already has one of an entry's numbers, and whose number it is there. */
@@ -461,6 +472,8 @@ export interface IntakeLookup {
   company: { id: number; name: string; mobile: string | null } | null
   /** One entry per number that is already a person on file. Numbers not found are absent. */
   people: { mobile: string; id: number; name: string; type: string; active: boolean }[]
+  /** One entry per number that belongs to an active transporter. */
+  transporters: { mobile: string; id: number; name: string; firm_name: string | null }[]
 }
 
 // ── lorry receipts ──────────────────────────────────────────────────────────
@@ -770,4 +783,34 @@ export interface LoadRequestVehicles {
   from_matchable: boolean
   to_matchable: boolean
   vehicles: VehicleSummary[]
+}
+
+// ── transporters ────────────────────────────────────────────────────────────
+
+/** A transport contact the desk knows. Owns nothing here and drives nothing. */
+export interface Transporter {
+  id: number
+  name: string
+  firm_name: string | null
+  /** One to four numbers, in the order they were listed. */
+  mobiles: string[]
+  address: string | null
+  notes: string | null
+  /** False once retired: their numbers are no longer marked at Intake. */
+  active: boolean
+  recorded_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** The most numbers one transporter may have. The server enforces it too. */
+export const MAX_TRANSPORTER_NUMBERS = 4
+
+export interface TransporterSaveRequest {
+  name: string
+  firm_name?: string
+  /** Up to four. Blank entries are skipped, so a form with four boxes sends all four. */
+  mobiles: string[]
+  address?: string
+  notes?: string
 }

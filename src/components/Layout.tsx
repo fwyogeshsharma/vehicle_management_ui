@@ -22,6 +22,7 @@ const LINKS: { to: string; label: string; needs?: Needs }[] = [
   { to: '/vehicles', label: 'Vehicles' },
   { to: '/drivers', label: 'Drivers' },
   { to: '/companies', label: 'Companies' },
+  { to: '/transporters', label: 'Transporters' },
 ]
 
 /**

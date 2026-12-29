@@ -17,6 +17,7 @@ import { LoadRequestsPage } from './pages/LoadRequestsPage'
 import { LoginPage } from './pages/LoginPage'
 import { LorryReceiptsPage } from './pages/LorryReceiptsPage'
 import { MastersPage } from './pages/MastersPage'
+import { TransportersPage } from './pages/TransportersPage'
 import { UploadPage } from './pages/UploadPage'
 import { VehicleDetailPage } from './pages/VehicleDetailPage'
 import { VehiclesPage } from './pages/VehiclesPage'
@@ -58,6 +59,7 @@ export default function App() {
               <Route path="drivers/:id" element={<DriverDetailPage />} />
               <Route path="companies" element={<CompaniesPage />} />
               <Route path="companies/:id" element={<CompanyDetailPage />} />
+              <Route path="transporters" element={<TransportersPage />} />
               <Route path="masters" element={<MastersPage />} />
 
               {/* Account management is the one thing gated by role. The API enforces it too —

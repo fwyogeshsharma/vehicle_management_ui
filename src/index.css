@@ -2427,3 +2427,46 @@ button.danger:hover:not(:disabled) {
 .table tr.row-selected td {
   background: var(--ok-soft, #eef6ff);
 }
+
+/* ── transporters ───────────────────────────────────────────────────────── */
+
+/* A number the desk knows as a transporter's, in brackets beside it on an Intake card. */
+.transporter-tag {
+  font-family: var(--font, system-ui), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.transporter-row {
+  display: grid;
+  /* name and firm · numbers · actions */
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 90px;
+  align-items: baseline;
+  column-gap: 18px;
+  row-gap: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.transporter-row:hover {
+  border-color: #c8d3e0;
+}
+
+.transporter-row.retired {
+  background: var(--bg);
+}
+
+.transporter-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.transporter-row > .lr-secondary,
+.transporter-row > .notice,
+.transporter-row > form {
+  grid-column: 1 / -1;
+}
